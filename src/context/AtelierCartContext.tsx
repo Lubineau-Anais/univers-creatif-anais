@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import type { Atelier } from '../types'
+import { safeGetItem, safeSetItem, newUuid } from '../lib/safeStorage'
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 export interface PersonneSup { prenom: string; nom: string; age: string }
@@ -38,15 +39,15 @@ const AtelierCartContext = createContext<AtelierCartContextType | null>(null)
 // ─── Provider ──────────────────────────────────────────────────────────────────
 export function AtelierCartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<AtelierCartItem[]>(() => {
-    try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] }
+    try { return JSON.parse(safeGetItem(KEY) || '[]') } catch { return [] }
   })
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(items))
+    safeSetItem(KEY, JSON.stringify(items))
   }, [items])
 
   function addItem(item: Omit<AtelierCartItem, 'cartId'>) {
-    const newItem: AtelierCartItem = { ...item, cartId: crypto.randomUUID() }
+    const newItem: AtelierCartItem = { ...item, cartId: newUuid() }
     setItems(prev => [...prev, newItem])
   }
 

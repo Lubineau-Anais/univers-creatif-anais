@@ -3,11 +3,14 @@ import type { ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import type { ShopCartItem, ShopPromoCode, BundlePromoConfig } from '../lib/shop'
 import { calcPromoDiscount, calcBundleDiscount, DEFAULT_BUNDLE_PROMO } from '../lib/shop'
+import { safeGetItem, safeSetItem, newUuid } from '../lib/safeStorage'
 
 // ─── Session ID ────────────────────────────────────────────────────────────────
+let memorySessionId: string | null = null
 function getSessionId(): string {
-  let id = localStorage.getItem('shop_session_id')
-  if (!id) { id = crypto.randomUUID(); localStorage.setItem('shop_session_id', id) }
+  const id = safeGetItem('shop_session_id') ?? memorySessionId ?? newUuid()
+  memorySessionId = id
+  safeSetItem('shop_session_id', id)
   return id
 }
 
